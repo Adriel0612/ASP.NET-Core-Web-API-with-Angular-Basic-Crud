@@ -1,0 +1,28 @@
+name: angular-crud
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_PASSWORD}"
+      MSSQL_PID: Developer
+    volumes:
+      - sql_data:/var/opt/mssql
+    restart: unless-stopped
+  backend:
+    build: ./webapi
+    ports:
+      - "127.0.0.1:8082:80"
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=CrudDB;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;"
+    depends_on:
+      - db
+    restart: on-failure
+  frontend:
+    build: ./angular
+    ports:
+      - "127.0.0.1:3001:4200"
+    depends_on:
+      - backend
+volumes:
+  sql_data:
